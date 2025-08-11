@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuperFlow Heroes: Bingham Plastic Model Game</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --hero-blue: #1e40af;
+            --hero-red: #dc2626;
+            --hero-gold: #f59e0b;
+            --hero-purple: #7c3aed;
+            --flow-blue: #0ea5e9;
+            --viscosity-pink: #ec4899;
+            --yield-orange: #f97316;
+        }
+
+        .hero-font {
+            font-family: 'Orbitron', monospace;
+        }
+
+        .arabic-font {
+            font-family: 'Amiri', serif;
+        }
+
+        .superhero-card {
+            background: linear-gradient(135deg, var(--hero-blue), var(--hero-purple));
+            transform: perspective(1000px) rotateY(0deg);
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .superhero-card:hover {
+            transform: perspective(1000px) rotateY(5deg) rotateX(5deg);
+        }
+
+        .flow-animation {
+            background: linear-gradient(90deg, transparent, var(--flow-blue), transparent);
+            animation: flowMove 2s linear infinite;
+        }
+
+        @keyframes flowMove {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(300px); }
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--flow-blue);
+            border-radius: 50%;
+            animation: particleMove 3s linear infinite;
+        }
+
+        @keyframes particleMove {
+            0% { transform: translate(0, 0); opacity: 1; }
+            100% { transform: translate(200px, 50px); opacity: 0; }
+        }
+
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .equation-display {
+            background: linear-gradient(45deg, #1f2937, #374151);
+            border: 2px solid var(--hero-gold);
+            font-family: 'Courier New', monospace;
+        }
+
+        .stress-slider {
+            background: linear-gradient(90deg, var(--yield-orange), var(--viscosity-pink));
+        }
+
+        .mission-card {
+            background: linear-gradient(135deg, rgba(30, 64, 175, 0.1), rgba(124, 58, 237, 0.1));
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .achievement-badge {
+            background: radial-gradient(circle, var(--hero-gold), #d97706);
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .canvas-container {
+            background: radial-gradient(circle at center, #0f172a, #1e293b);
+            border: 2px solid var(--hero-blue);
+        }
+
+        .rtl {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .character-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flowmaster-avatar {
+            background: linear-gradient(45deg, var(--flow-blue), #0369a1);
+        }
+
+        .viscosityvixen-avatar {
+            background: linear-gradient(45deg, var(--viscosity-pink), #be185d);
+        }
+
+        .yieldstorm-avatar {
+            background: linear-gradient(45deg, var(--yield-orange), #c2410c);
+        }
+
+        .character-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            color: white;
+        }
+
+        .progress-ring {
+            width: 60px;
+            height: 60px;
+        }
+
+        .progress-ring__circle {
+            stroke: var(--hero-gold);
+            stroke-linecap: round;
+            transition: stroke-dasharray 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, var(--hero-blue), var(--hero-purple));
+            color: white;
+        }
+
+        .material-sample {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .material-sample:hover {
+            transform: scale(1.05);
+        }
+
+        .quiz-option {
+            transition: all 0.3s ease;
+        }
+
+        .quiz-option:hover {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--hero-blue);
+        }
+
+        .quiz-option.correct {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: #22c55e;
+        }
+
+        .quiz-option.incorrect {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+    <!-- Language Selector -->
+    <div class="fixed top-4 right-4 z-50">
+        <select id="languageSelect" class="bg-gray-800 text-white px-3 py-2 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+        </select>
+    </div>
+
+    <!-- Main Container -->
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-blue-900 to-purple-900 py-6">
+            <div class="container mx-auto px-4">
+                <h1 id="mainTitle" class="hero-font text-4xl md:text-6xl font-bold text-center text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">
+                    SuperFlow Heroes
+                </h1>
+                <p id="subtitle" class="text-center text-lg mt-2 text-gray-300">
+                    Master the Bingham Plastic Model
+                </p>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-gray-800 sticky top-0 z-40">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-wrap justify-center space-x-1 py-3">
+                    <button class="tab-button px-4 py-2 rounded-lg font-medium active" data-tab="heroes" id="heroesTab">
+                        <i class="fas fa-mask mr-2"></i><span data-en="Heroes" data-ar="الأبطال">Heroes</span>
+                    </button>
+                    <button class="tab-button px-4 py-2 rounded-lg font-medium" data-tab="theory" id="theoryTab">
+                        <i class="fas fa-book mr-2"></i><span data-en="Theory" data-ar="النظرية">Theory</span>
+                    </button>
+                    <button class="tab-button px-4 py-2 rounded-lg font-medium" data-tab="simulator" id="simulatorTab">
+                        <i class="fas fa-flask mr-2"></i><span data-en="Simulator" data-ar="المحاكي">Simulator</span>
+                    </button>
+                    <button class="tab-button px-4 py-2 rounded-lg font-medium" data-tab="missions" id="missionsTab">
+                        <i class="fas fa-rocket mr-2"></i><span data-en="Missions" data-ar="المهام">Missions</span>
+                    </button>
+                    <button class="tab-button px-4 py-2 rounded-lg font-medium" data-tab="quiz" id="quizTab">
+                        <i class="fas fa-brain mr-2"></i><span data-en="Quiz" data-ar="الاختبار">Quiz</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Heroes Section -->
+        <section id="heroesSection" class="tab-content py-8">
+            <div class="container mx-auto px-4">
+                <h2 class="hero-font text-3xl font-bold text-center mb-8" data-en="Meet Your SuperFlow Heroes" data-ar="تعرف على أبطال التدفق الفائق">
+                    Meet Your SuperFlow Heroes
+                </h2>
+                
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- FlowMaster -->
+                    <div class="superhero-card p-6 rounded-xl text-center">
+                        <div class="flowmaster-avatar character-avatar mx-auto mb-4">
+                            <i class="fas fa-water character-icon"></i>
+                        </div>
+                        <h3 class="hero-font text-xl font-bold mb-2" data-en="FlowMaster" data-ar="سيد التدفق">FlowMaster</h3>
+                        <p class="text-sm mb-4" data-en="Master of fluid dynamics and flow control. Specializes in understanding how materials move and deform under stress." data-ar="سيد ديناميكا السوائل والتحكم في التدفق. متخصص في فهم كيفية تحرك المواد وتشوهها تحت الإجهاد.">
+                            Master of fluid dynamics and flow control. Specializes in understanding how materials move and deform under stress.
+                        </p>
+                        <div class="bg-gray-800 rounded-lg p-3 text-xs">
+                            <strong data-en="Specialty:" data-ar="التخصص:">Specialty:</strong> <span data-en="Shear Rate Control" data-ar="التحكم في معدل القص">Shear Rate Control</span>
+                        </div>
+                    </div>
+
+                    <!-- ViscosityVixen -->
+                    <div class="superhero-card p-6 rounded-xl text-center">
+                        <div class="viscosityvixen-avatar character-avatar mx-auto mb-4">
+                            <i class="fas fa-tint character-icon"></i>
+                        </div>
+                        <h3 class="hero-font text-xl font-bold mb-2" data-en="ViscosityVixen" data-ar="ساحرة اللزوجة">ViscosityVixen</h3>
+                        <p class="text-sm mb-4" data-en="Expert in material properties and plastic viscosity. Controls how thick or thin materials behave during flow." data-ar="خبيرة في خصائص المواد واللزوجة البلاستيكية. تتحكم في سلوك المواد السميكة أو الرقيقة أثناء التدفق.">
+                            Expert in material properties and plastic viscosity. Controls how thick or thin materials behave during flow.
+                        </p>
+                        <div class="bg-gray-800 rounded-lg p-3 text-xs">
+                            <strong data-en="Specialty:" data-ar="التخصص:">Specialty:</strong> <span data-en="Plastic Viscosity (μₚ)" data-ar="اللزوجة البلاستيكية">Plastic Viscosity (μₚ)</span>
+                        </div>
+                    </div>
+
+                    <!-- YieldStorm -->
+                    <div class="superhero-card p-6 rounded-xl text-center">
+                        <div class="yieldstorm-avatar character-avatar mx-auto mb-4">
+                            <i class="fas fa-bolt character-icon"></i>
+                        </div>
+                        <h3 class="hero-font text-xl font-bold mb-2" data-en="YieldStorm" data-ar="عاصفة الخضوع">YieldStorm</h3>
+                        <p class="text-sm mb-4" data-en="Commander of yield stress phenomena. Determines the minimum stress needed to make materials start flowing." data-ar="قائد ظواهر إجهاد الخضوع. يحدد الحد الأدنى من الإجهاد المطلوب لبدء تدفق المواد.">
+                            Commander of yield stress phenomena. Determines the minimum stress needed to make materials start flowing.
+                        </p>
+                        <div class="bg-gray-800 rounded-lg p-3 text-xs">
+                            <strong data-en="Specialty:" data-ar="التخصص:">Specialty:</strong> <span data-en="Yield Stress (τ₀)" data-ar="إجهاد الخضوع">Yield Stress (τ₀)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Character Dialogue Box -->
+                <div class="mt-8 bg-gray-800 rounded-xl p-6">
+                    <div class="flex items-center mb-4">
+                        <div id="speakerAvatar" class="flowmaster-avatar character-avatar mr-4">
+                            <i class="fas fa-water character-icon"></i>
+                        </div>
+                        <div>
+                            <h4 id="speakerName" class="hero-font font-bold">FlowMaster</h4>
+                            <p class="text-sm text-gray-400" data-en="Fluid Dynamics Expert" data-ar="خبير ديناميكا السوائل">Fluid Dynamics Expert</p>
+                        </div>
+                    </div>
+                    <p id="characterDialogue" class="text-lg leading-relaxed">
+                        Welcome to the world of Bingham plastics! Together, we'll explore how materials like toothpaste and clay behave. They don't flow until you apply enough stress - that's where the magic happens!
+                    </p>
+                    <button id="nextDialogue" class="mt-4 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition-colors">
+                        <span data-en="Next" data-ar="التالي">Next</span> <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Theory Section -->
+        <section id="theorySection" class="tab-content hidden py-8">
+            <div class="container mx-auto px-4">
+                <h2 class="hero-font text-3xl font-bold text-center mb-8" data-en="Bingham Plastic Model Theory" data-ar="نظرية نموذج البلاستيك البنغامي">
+                    Bingham Plastic Model Theory
+                </h2>
+
+                <!-- Main Equation -->
+                <div class="equation-display rounded-xl p-8 text-center mb-8">
+                    <h3 class="text-2xl font-bold mb-4" data-en="The Bingham Equation" data-ar="معادلة بنغام">The Bingham Equation</h3>
+                    <div class="text-4xl font-bold text-yellow-400 mb-4">
+                        τ = τ₀ + μₚ(dγ/dt)
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-4 text-sm">
+                        <div class="bg-gray-700 rounded-lg p-4">
+                            <strong>τ</strong> = <span data-en="Shear Stress" data-ar="إجهاد القص">Shear Stress</span>
+                        </div>
+                        <div class="bg-gray-700 rounded-lg p-4">
+                            <strong>τ₀</strong> = <span data-en="Yield Stress" data-ar="إجهاد الخضوع">Yield Stress</span>
+                        </div>
+                        <div class="bg-gray-700 rounded-lg p-4">
+                            <strong>μₚ</strong> = <span data-en="Plastic Viscosity" data-ar="اللزوجة البلاستيكية">Plastic Viscosity</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Concept Explanation -->
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-gray-800 rounded-xl p-6">
+                        <h4 class="text-xl font-bold mb-4 text-orange-400" data-en="Yield Stress (τ₀)" data-ar="إجهاد الخضوع">Yield Stress (τ₀)</h4>
+                        <p class="mb-4" data-en="The minimum stress required to initiate flow. Below this threshold, the material behaves like a solid." data-ar="الحد الأدنى من الإجهاد المطلوب لبدء التدفق. تحت هذا الحد، تتصرف المادة كمادة صلبة.">
+                            The minimum stress required to initiate flow. Below this threshold, the material behaves like a solid.
+                        </p>
+                        <div class="bg-orange-900 bg-opacity-30 rounded-lg p-4">
+                            <strong data-en="Examples:" data-ar="أمثلة:">Examples:</strong>
+                            <ul class="list-disc list-inside mt-2">
+                                <li data-en="Toothpaste in tube" data-ar="معجون الأسنان في الأنبوب">Toothpaste in tube</li>
+                                <li data-en="Clay at rest" data-ar="الطين في حالة السكون">Clay at rest</li>
+                                <li data-en="Paint on brush" data-ar="الطلاء على الفرشاة">Paint on brush</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-800 rounded-xl p-6">
+                        <h4 class="text-xl font-bold mb-4 text-pink-400" data-en="Plastic Viscosity (μₚ)" data-ar="اللزوجة البلاستيكية">Plastic Viscosity (μₚ)</h4>
+                        <p class="mb-4" data-en="The slope of the stress-strain curve after yield stress is exceeded. Determines flow resistance once flowing begins." data-ar="ميل منحنى الإجهاد والانفعال بعد تجاوز إجهاد الخضوع. يحدد مقاومة التدفق بمجرد بداية التدفق.">
+                            The slope of the stress-strain curve after yield stress is exceeded. Determines flow resistance once flowing begins.
+                        </p>
+                        <div class="bg-pink-900 bg-opacity-30 rounded-lg p-4">
+                            <strong data-en="Controls:" data-ar="يتحكم في:">Controls:</strong>
+                            <ul class="list-disc list-inside mt-2">
+                                <li data-en="Flow rate" data-ar="معدل التدفق">Flow rate</li>
+                                <li data-en="Spreading behavior" data-ar="سلوك الانتشار">Spreading behavior</li>
+                                <li data-en="Mixing resistance" data-ar="مقاومة الخلط">Mixing resistance</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-world Examples -->
+                <div class="bg-gray-800 rounded-xl p-6 mb-8">
+                    <h4 class="text-xl font-bold mb-6 text-center" data-en="Real-World Bingham Plastics" data-ar="بلاستيكيات بنغام في العالم الحقيقي">Real-World Bingham Plastics</h4>
+                    <div class="grid md:grid-cols-4 gap-4">
+                        <div class="material-sample bg-blue-900 bg-opacity-30 rounded-lg p-4 text-center">
+                            <i class="fas fa-tooth text-3xl mb-2 text-blue-400"></i>
+                            <h5 class="font-bold" data-en="Toothpaste" data-ar="معجون الأسنان">Toothpaste</h5>
+                            <p class="text-xs mt-2" data-en="High yield stress, low plastic viscosity" data-ar="إجهاد خضوع عالي، لزوجة بلاستيكية منخفضة">High yield stress, low plastic viscosity</p>
+                        </div>
+                        <div class="material-sample bg-brown-900 bg-opacity-30 rounded-lg p-4 text-center">
+                            <i class="fas fa-mountain text-3xl mb-2 text-yellow-600"></i>
+                            <h5 class="font-bold" data-en="Clay" data-ar="الطين">Clay</h5>
+                            <p class="text-xs mt-2" data-en="Variable yield stress, high plastic viscosity" data-ar="إجهاد خضوع متغير، لزوجة بلاستيكية عالية">Variable yield stress, high plastic viscosity</p>
+                        </div>
+                        <div class="material-sample bg-gray-700 bg-opacity-30 rounded-lg p-4 text-center">
+                            <i class="fas fa-oil-can text-3xl mb-2 text-gray-400"></i>
+                            <h5 class="font-bold" data-en="Drilling Mud" data-ar="طين الحفر">Drilling Mud</h5>
+                            <p class="text-xs mt-2" data-en="Controlled yield stress and viscosity" data-ar="إجهاد خضوع ولزوجة محكومان">Controlled yield stress and viscosity</p>
+                        </div>
+                        <div class="material-sample bg-purple-900 bg-opacity-30 rounded-lg p-4 text-center">
+                            <i class="fas fa-paint-brush text-3xl mb-2 text-purple-400"></i>
+                            <h5 class="font-bold" data-en="Paint" data-ar="الطلاء">Paint</h5>
+                            <p class="text-xs mt-2" data-en="Low yield stress, variable viscosity" data-ar="إجهاد خضوع منخفض، لزوجة متغيرة">Low yield stress, variable viscosity</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Chart -->
+                <div class="bg-gray-800 rounded-xl p-6">
+                    <h4 class="text-xl font-bold mb-4 text-center" data-en="Bingham vs Newtonian Flow Behavior" data-ar="سلوك التدفق: بنغام مقابل نيوتوني">Bingham vs Newtonian Flow Behavior</h4>
+                    <div style="height: 400px;">
+                        <canvas id="flowChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulator Section -->
+        <section id="simulatorSection" class="tab-content hidden py-8">
+            <div class="container mx-auto px-4">
+                <h2 class="hero-font text-3xl font-bold text-center mb-8" data-en="Interactive Flow Simulator" data-ar="محاكي التدفق التفاعلي">
+                    Interactive Flow Simulator
+                </h2>
+
+                <!-- Parameter Controls -->
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-gray-800 rounded-xl p-6">
+                        <h4 class="text-xl font-bold mb-4" data-en="Material Parameters" data-ar="معاملات المادة">Material Parameters</h4>
+                        
+                        <!-- Yield Stress Slider -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium mb-2">
+                                <span data-en="Yield Stress (τ₀)" data-ar="إجهاد الخضوع">Yield Stress (τ₀)</span>: 
+                                <span id="yieldStressValue">5.0</span> Pa
+                            </label>
+                            <input type="range" id="yieldStressSlider" min="0" max="20" step="0.5" value="5" 
+                                   class="w-full h-3 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg appearance-none cursor-pointer">
+                        </div>
+
+                        <!-- Plastic Viscosity Slider -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium mb-2">
+                                <span data-en="Plastic Viscosity (μₚ)" data-ar="اللزوجة البلاستيكية">Plastic Viscosity (μₚ)</span>: 
+                                <span id="plasticViscosityValue">0.1</span> Pa·s
+                            </label>
+                            <input type="range" id="plasticViscositySlider" min="0.01" max="1" step="0.01" value="0.1"
+                                   class="w-full h-3 bg-gradient-to-r from-pink-500 to-purple-500 rounded-lg appearance-none cursor-pointer">
+                        </div>
+
+                        <!-- Applied Stress Slider -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium mb-2">
+                                <span data-en="Applied Stress (τ)" data-ar="الإجهاد المطبق">Applied Stress (τ)</span>: 
+                                <span id="appliedStressValue">10.0</span> Pa
+                            </label>
+                            <input type="range" id="appliedStressSlider" min="0" max="30" step="0.5" value="10"
+                                   class="w-full h-3 bg-gradient-to-r from-blue-500 to-green-500 rounded-lg appearance-none cursor-pointer">
+                        </div>
+
+                        <!-- Material Presets -->
+                        <div>
+                            <label class="block text-sm font-medium mb-2" data-en="Material Presets" data-ar="إعدادات المواد المسبقة">Material Presets</label>
+                            <select id="materialPreset" class="w-full bg-gray-700 text-white px-3 py-2 rounded-lg">
+                                <option value="custom" data-en="Custom" data-ar="مخصص">Custom</option>
+                                <option value="toothpaste" data-en="Toothpaste" data-ar="معجون الأسنان">Toothpaste</option>
+                                <option value="clay" data-en="Clay" data-ar="الطين">Clay</option>
+                                <option value="paint" data-en="Paint" data-ar="الطلاء">Paint</option>
+                                <option value="drilling_mud" data-en="Drilling Mud" data-ar="طين الحفر">Drilling Mud</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Results Display -->
+                    <div class="bg-gray-800 rounded-xl p-6">
+                        <h4 class="text-xl font-bold mb-4" data-en="Flow Analysis" data-ar="تحليل التدفق">Flow Analysis</h4>
+                        
+                        <!-- Flow Status -->
+                        <div class="mb-4 p-4 rounded-lg" id="flowStatus">
+                            <div class="flex items-center">
+                                <div id="flowIndicator" class="w-4 h-4 rounded-full mr-3"></div>
+                                <span id="flowStatusText" class="font-medium"></span>
+                            </div>
+                        </div>
+
+                        <!-- Calculations -->
+                        <div class="space-y-3">
+                            <div class="bg-gray-700 rounded-lg p-3">
+                                <span class="text-sm" data-en="Shear Rate:" data-ar="معدل القص:">Shear Rate:</span>
+                                <span id="shearRate" class="font-bold ml-2">0.00 s⁻¹</span>
+                            </div>
+                            <div class="bg-gray-700 rounded-lg p-3">
+                                <span class="text-sm" data-en="Flow Velocity:" data-ar="سرعة التدفق:">Flow Velocity:</span>
+                                <span id="flowVelocity" class="font-bold ml-2">0.00 m/s</span>
+                            </div>
+                            <div class="bg-gray-700 rounded-lg p-3">
+                                <span class="text-sm" data-en="Reynolds Number:" data-ar="رقم رينولدز:">Reynolds Number:</span>
+                                <span id="reynoldsNumber" class="font-bold ml-2">0.00</span>
+                            </div>
+                        </div>
+
+                        <!-- Reset Button -->
+                        <button id="resetSimulator" class="w-full mt-4 bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-redo mr-2"></i>
+                            <span data-en="Reset Parameters" data-ar="إعادة تعيين المعاملات">Reset Parameters</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visualization Canvas -->
+                <div class="bg-gray-800 rounded-xl p-6">
+                    <h4 class="text-xl font-bold mb-4 text-center" data-en="Flow Visualization" data-ar="تصور التدفق">Flow Visualization</h4>
+                    <div class="canvas-container rounded-lg overflow-hidden">
+                        <canvas id="flowCanvas" width="800" height="400" class="w-full"></canvas>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <button id="animateFlow" class="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-lg transition-colors mr-4">
+                            <i class="fas fa-play mr-2"></i>
+                            <span data-en="Animate Flow" data-ar="تحريك التدفق">Animate Flow</span>
+                        </button>
+                        <button id="pauseFlow" class="bg-yellow-600 hover:bg-yellow-700 px-6 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-pause mr-2"></i>
+                            <span data-en="Pause" data-ar="إيقاف">Pause</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Missions Section -->
+        <section id="missionsSection" class="tab-content hidden py-8">
+            <div class="container mx-auto px-4">
+                <h2 class="hero-font text-3xl font-bold text-center mb-8" data-en="SuperFlow Missions" data-ar="مهام التدفق الفائق">
+                    SuperFlow Missions
+                </h2>
+
+                <!-- Progress Tracking -->
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center bg-gray-800 rounded-xl px-6 py-3">
+                        <div class="progress-ring mr-4">
+                            <svg class="progress-ring">
+                                <circle class="progress-ring__circle" stroke="#374151" stroke-width="4" fill="transparent" r="26" cx="30" cy="30"/>
+                                <circle class="progress-ring__circle" stroke-width="4" fill="transparent" r="26" cx="30" cy="30" id="progressCircle"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-lg font-bold" data-en="Mission Progress" data-ar="تقدم المهمة">Mission Progress</div>
+                            <div class="text-sm text-gray-400"><span id="completedMissions">0</span> / <span id="totalMissions">6</span></div>
+                        </div>
+                        <div class="ml-6">
+                            <div class="text-2xl font-bold text-yellow-400"><span id="totalScore">0</span></div>
+                            <div class="text-xs" data-en="Total Score" data-ar="النقاط الإجمالية">Total Score</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mission Cards -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="missionsGrid">
+                    <!-- Mission cards will be generated by JavaScript -->
+                </div>
+
+                <!-- Mission Modal -->
+                <div id="missionModal" class="fixed inset-0 bg-black bg-opacity-75 hidden z-50 flex items-center justify-center p-4">
+                    <div class="bg-gray-800 rounded-xl max-w-2xl w-full max-h-screen overflow-y-auto">
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 id="missionTitle" class="hero-font text-2xl font-bold"></h3>
+                                <button id="closeMission" class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-times text-2xl"></i>
+                                </button>
+                            </div>
+                            <div id="missionContent" class="space-y-4">
+                                <!-- Mission content will be populated by JavaScript -->
+                            </div>
+                            <div class="mt-6 flex justify-between">
+                                <button id="missionHint" class="bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded-lg transition-colors">
+                                    <i class="fas fa-lightbulb mr-2"></i>
+                                    <span data-en="Hint" data-ar="تلميح">Hint</span>
+                                </button>
+                                <button id="submitMission" class="bg-green-600 hover:bg-green-700 px-6 py-2 rounded-lg transition-colors">
+                                    <i class="fas fa-check mr-2"></i>
+                                    <span data-en="Complete Mission" data-ar="إكمال المهمة">Complete Mission</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quizSection" class="tab-content hidden py-8">
+            <div class="container mx-auto px-4 max-w-4xl">
+                <h2 class="hero-font text-3xl font-bold text-center mb-8" data-en="Bingham Plastic Knowledge Quiz" data-ar="اختبار معرفة البلاستيك البنغامي">
+                    Bingham Plastic Knowledge Quiz
+                </h2>
+
+                <!-- Quiz Progress -->
+                <div class="bg-gray-800 rounded-xl p-4 mb-8">
+                    <div class="flex justify-between items-center mb-2">
+                        <span data-en="Question" data-ar="السؤال">Question</span> <span id="questionNumber">1</span> <span data-en="of" data-ar="من">of</span> <span id="totalQuestions">10</span>
+                        <span data-en="Score:" data-ar="النقاط:">Score:</span> <span id="quizScore">0</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2">
+                        <div id="quizProgress" class="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-300" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <!-- Quiz Question Container -->
+                <div id="quizContainer" class="bg-gray-800 rounded-xl p-8">
+                    <h3 id="questionText" class="text-xl font-bold mb-6"></h3>
+                    <div id="optionsContainer" class="space-y-4">
+                        <!-- Options will be populated by JavaScript -->
+                    </div>
+                    <div class="mt-8 flex justify-between">
+                        <button id="prevQuestion" class="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded-lg transition-colors" disabled>
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            <span data-en="Previous" data-ar="السابق">Previous</span>
+                        </button>
+                        <button id="nextQuestion" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition-colors">
+                            <span data-en="Next" data-ar="التالي">Next</span>
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Results -->
+                <div id="quizResults" class="hidden bg-gradient-to-r from-green-900 to-blue-900 rounded-xl p-8 mt-8">
+                    <div class="text-center">
+                        <i class="fas fa-trophy text-6xl text-yellow-400 mb-4"></i>
+                        <h3 class="hero-font text-3xl font-bold mb-4" data-en="Quiz Complete!" data-ar="تم إكمال الاختبار!">Quiz Complete!</h3>
+                        <p class="text-xl mb-6">
+                            <span data-en="Your Score:" data-ar="نقاطك:">Your Score:</span> 
+                            <span id="finalScore" class="font-bold text-yellow-400">0</span> / 
+                            <span id="maxScore">100</span>
+                        </p>
+                        <div id="performance" class="mb-6 p-4 rounded-lg bg-black bg-opacity-30">
+                            <div id="performanceText"></div>
+                        </div>
+                        <button id="retakeQuiz" class="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg transition-colors">
+                            <i class="fas fa-redo mr-2"></i>
+                            <span data-en="Retake Quiz" data-ar="إعادة الاختبار">Retake Quiz</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Global variables
+        let currentLanguage = 'en';
+        let currentTab = 'heroes';
+        let dialogueIndex = 0;
+        let flowAnimationId = null;
+        let flowChart = null;
+        let currentMissionIndex = 0;
+        let completedMissionsCount = 0;
+        let totalGameScore = 0;
+        let quizData = [];
+        let currentQuestionIndex = 0;
+        let quizScore = 0;
+        let userAnswers = [];
+
+        // Language data
+        const translations = {
+            en: {
+                mainTitle: "SuperFlow Heroes",
+                subtitle: "Master the Bingham Plastic Model",
+                heroesTab: "Heroes",
+                theoryTab: "Theory",
+                simulatorTab: "Simulator",
+                missionsTab: "Missions",
+                quizTab: "Quiz"
+            },
+            ar: {
+                mainTitle: "أبطال التدفق الفائق",
+                subtitle: "إتقان نموذج البلاستيك البنغامي",
+                heroesTab: "الأبطال",
+                theoryTab: "النظرية",
+                simulatorTab: "المحاكي",
+                missionsTab: "المهام",
+                quizTab: "الاختبار"
+            }
+        };
+
+        // Character dialogues
+        const dialogues = {
+            en: [
+                {
+                    character: "FlowMaster",
+                    avatar: "flowmaster",
+                    text: "Welcome to the world of Bingham plastics! Together, we'll explore how materials like toothpaste and clay behave. They don't flow until you apply enough stress - that's where the magic happens!"
+                },
+                {
+                    character: "ViscosityVixen",
+                    avatar: "viscosityvixen",
+                    text: "Hi there! I'm ViscosityVixen. I control how thick or thin materials act once they start flowing. The plastic viscosity I manage determines if they flow like honey or water!"
+                },
+                {
+                    character: "YieldStorm",
+                    avatar: "yieldstorm",
+                    text: "Greetings! I'm YieldStorm, master of yield stress. I decide the exact moment when a material transforms from solid-like behavior to flowing. No stress, no flow - that's my rule!"
+                },
+                {
+                    character: "FlowMaster",
+                    avatar: "flowmaster",
+                    text: "The Bingham equation τ = τ₀ + μₚ(dγ/dt) is our superpower formula! It combines YieldStorm's yield stress with ViscosityVixen's plastic viscosity to predict any material's flow behavior."
+                }
+            ],
+            ar: [
+                {
+                    character: "سيد التدفق",
+                    avatar: "flowmaster",
+                    text: "مرحباً بكم في عالم البلاستيك البنغامي! معاً، سنستكشف كيف تتصرف مواد مثل معجون الأسنان والطين. إنها لا تتدفق حتى تطبق إجهاداً كافياً - هنا يحدث السحر!"
+                },
+                {
+                    character: "ساحرة اللزوجة",
+                    avatar: "viscosityvixen",
+                    text: "أهلاً بكم! أنا ساحرة اللزوجة. أتحكم في كيفية تصرف المواد بعد بدء تدفقها. اللزوجة البلاستيكية التي أديرها تحدد ما إذا كانت ستتدفق مثل العسل أو الماء!"
+                },
+                {
+                    character: "عاصفة الخضوع",
+                    avatar: "yieldstorm",
+                    text: "تحياتي! أنا عاصفة الخضوع، سيد إجهاد الخضوع. أقرر اللحظة الدقيقة عندما تتحول المادة من السلوك الشبيه بالمادة الصلبة إلى التدفق. لا إجهاد، لا تدفق - هذه قاعدتي!"
+                },
+                {
+                    character: "سيد التدفق",
+                    avatar: "flowmaster",
+                    text: "معادلة بنغام τ = τ₀ + μₚ(dγ/dt) هي صيغة قوتنا الخارقة! إنها تجمع إجهاد الخضوع لعاصفة الخضوع مع اللزوجة البلاستيكية لساحرة اللزوجة للتنبؤ بسلوك تدفق أي مادة."
+                }
+            ]
+        };
+
+        // Mission data
+        const missions = {
+            en: [
+                {
+                    id: 1,
+                    title: "Toothpaste Squeeze Challenge",
+                    character: "YieldStorm",
+                    difficulty: "Easy",
+                    description: "Help determine the minimum pressure needed to squeeze toothpaste from a tube.",
+                    objective: "Find the yield stress of toothpaste that allows flow with gentle pressure.",
+                    scenario: "A superhero needs to brush their teeth but the toothpaste won't come out! The tube requires a specific minimum pressure to overcome the yield stress.",
+                    targetYieldStress: 8.5,
+                    targetViscosity: 0.05,
+                    tolerance: 1.0,
+                    points: 100,
+                    hint: "Toothpaste has high yield stress but low plastic viscosity - it needs significant pressure to start flowing but flows easily once it starts."
+                },
+                {
+                    id: 2,
+                    title: "Paint Flow Mystery",
+                    character: "ViscosityVixen",
+                    difficulty: "Medium",
+                    description: "Analyze why paint flows well from a brush but stays put on the wall.",
+                    objective: "Balance yield stress and plastic viscosity for optimal paint behavior.",
+                    scenario: "ViscosityVixen is helping artists understand why their paint behaves differently during application versus after painting.",
+                    targetYieldStress: 3.0,
+                    targetViscosity: 0.15,
+                    tolerance: 0.5,
+                    points: 150,
+                    hint: "Paint needs low yield stress for easy application but appropriate plastic viscosity to prevent dripping."
+                },
+                {
+                    id: 3,
+                    title: "Drilling Mud Optimization",
+                    character: "FlowMaster",
+                    difficulty: "Hard",
+                    description: "Design drilling mud that flows through pipes but supports rock cuttings.",
+                    objective: "Create balanced Bingham plastic properties for drilling operations.",
+                    scenario: "FlowMaster must optimize drilling mud to transport rock cuttings while maintaining proper flow characteristics.",
+                    targetYieldStress: 12.0,
+                    targetViscosity: 0.25,
+                    tolerance: 1.5,
+                    points: 200,
+                    hint: "Drilling mud needs high yield stress to suspend particles and controlled plastic viscosity for pumping efficiency."
+                },
+                {
+                    id: 4,
+                    title: "Clay Sculpture Challenge",
+                    character: "YieldStorm",
+                    difficulty: "Medium",
+                    description: "Help an artist understand clay behavior for sculpture work.",
+                    objective: "Predict clay deformation under different stress levels.",
+                    scenario: "An artist needs to know how much force to apply to shape clay without cracking or unwanted flow.",
+                    targetYieldStress: 15.0,
+                    targetViscosity: 0.8,
+                    tolerance: 2.0,
+                    points: 150,
+                    hint: "Clay has high yield stress and high plastic viscosity - it needs significant force to deform but resists flow once moving."
+                },
+                {
+                    id: 5,
+                    title: "Cosmetic Formula Design",
+                    character: "ViscosityVixen",
+                    difficulty: "Medium",
+                    description: "Design a face cream that spreads easily but doesn't run off.",
+                    objective: "Optimize rheological properties for cosmetic application.",
+                    scenario: "Create the perfect balance for a cosmetic product that applies smoothly but maintains its position on skin.",
+                    targetYieldStress: 4.5,
+                    targetViscosity: 0.12,
+                    tolerance: 0.8,
+                    points: 150,
+                    hint: "Cosmetics need moderate yield stress for shape retention and low plastic viscosity for easy spreading."
+                },
+                {
+                    id: 6,
+                    title: "Industrial Coating Master",
+                    character: "FlowMaster",
+                    difficulty: "Expert",
+                    description: "Design coating material for uniform application without sagging.",
+                    objective: "Master complex Bingham plastic behavior for industrial applications.",
+                    scenario: "Create an industrial coating that applies evenly, self-levels, but doesn't drip or sag on vertical surfaces.",
+                    targetYieldStress: 6.8,
+                    targetViscosity: 0.18,
+                    tolerance: 0.3,
+                    points: 250,
+                    hint: "Industrial coatings require precise balance - enough yield stress to prevent sagging, optimal viscosity for leveling."
+                }
+            ],
+            ar: [
+                {
+                    id: 1,
+                    title: "تحدي عصر معجون الأسنان",
+                    character: "عاصفة الخضوع",
+                    difficulty: "سهل",
+                    description: "ساعد في تحديد الضغط الأدنى المطلوب لعصر معجون الأسنان من الأنبوب.",
+                    objective: "اعثر على إجهاد الخضوع لمعجون الأسنان الذي يسمح بالتدفق مع ضغط لطيف.",
+                    scenario: "بطل خارق يحتاج لتنظيف أسنانه لكن معجون الأسنان لا يخرج! الأنبوب يتطلب ضغطاً معيناً للتغلب على إجهاد الخضوع.",
+                    targetYieldStress: 8.5,
+                    targetViscosity: 0.05,
+                    tolerance: 1.0,
+                    points: 100,
+                    hint: "معجون الأسنان له إجهاد خضوع عالي لكن لزوجة بلاستيكية منخفضة - يحتاج ضغطاً كبيراً للبدء لكنه يتدفق بسهولة بعد البداية."
+                },
+                {
+                    id: 2,
+                    title: "لغز تدفق الطلاء",
+                    character: "ساحرة اللزوجة",
+                    difficulty: "متوسط",
+                    description: "حلل لماذا يتدفق الطلاء جيداً من الفرشاة لكنه يبقى في مكانه على الحائط.",
+                    objective: "وازن إجهاد الخضوع واللزوجة البلاستيكية للحصول على سلوك طلاء مثالي.",
+                    scenario: "ساحرة اللزوجة تساعد الفنانين على فهم لماذا يتصرف طلاءهم بشكل مختلف أثناء التطبيق مقابل بعد الرسم.",
+                    targetYieldStress: 3.0,
+                    targetViscosity: 0.15,
+                    tolerance: 0.5,
+                    points: 150,
+                    hint: "الطلاء يحتاج إجهاد خضوع منخفض للتطبيق السهل لكن لزوجة بلاستيكية مناسبة لمنع التقطير."
+                },
+                {
+                    id: 3,
+                    title: "تحسين طين الحفر",
+                    character: "سيد التدفق",
+                    difficulty: "صعب",
+                    description: "صمم طين حفر يتدفق عبر الأنابيب لكنه يدعم قطع الصخور.",
+                    objective: "أنشئ خصائص بلاستيكية بنغامية متوازنة لعمليات الحفر.",
+                    scenario: "سيد التدفق يجب أن يحسن طين الحفر لنقل قطع الصخور مع الحفاظ على خصائص التدفق المناسبة.",
+                    targetYieldStress: 12.0,
+                    targetViscosity: 0.25,
+                    tolerance: 1.5,
+                    points: 200,
+                    hint: "طين الحفر يحتاج إجهاد خضوع عالي لتعليق الجسيمات ولزوجة بلاستيكية محكومة لكفاءة الضخ."
+                },
+                {
+                    id: 4,
+                    title: "تحدي نحت الطين",
+                    character: "عاصفة الخضوع",
+                    difficulty: "متوسط",
+                    description: "ساعد فناناً على فهم سلوك الطين لأعمال النحت.",
+                    objective: "تنبأ بتشوه الطين تحت مستويات إجهاد مختلفة.",
+                    scenario: "فنان يحتاج لمعرفة كم من القوة يطبق لتشكيل الطين دون تشقق أو تدفق غير مرغوب.",
+                    targetYieldStress: 15.0,
+                    targetViscosity: 0.8,
+                    tolerance: 2.0,
+                    points: 150,
+                    hint: "الطين له إجهاد خضوع عالي ولزوجة بلاستيكية عالية - يحتاج قوة كبيرة للتشوه لكنه يقاوم التدفق عند الحركة."
+                },
+                {
+                    id: 5,
+                    title: "تصميم مستحضر تجميل",
+                    character: "ساحرة اللزوجة",
+                    difficulty: "متوسط",
+                    description: "صمم كريم وجه ينتشر بسهولة لكن لا ينزلق.",
+                    objective: "حسن الخصائص الريولوجية لتطبيق مستحضرات التجميل.",
+                    scenario: "أنشئ التوازن المثالي لمنتج تجميلي يُطبق بسلاسة لكن يحافظ على موضعه على البشرة.",
+                    targetYieldStress: 4.5,
+                    targetViscosity: 0.12,
+                    tolerance: 0.8,
+                    points: 150,
+                    hint: "مستحضرات التجميل تحتاج إجهاد خضوع متوسط للاحتفاظ بالشكل ولزوجة بلاستيكية منخفضة للانتشار السهل."
+                },
+                {
+                    id: 6,
+                    title: "سيد الطلاء الصناعي",
+                    character: "سيد التدفق",
+                    difficulty: "خبير",
+                    description: "صمم مادة طلاء للتطبيق المتجانس دون ترهل.",
+                    objective: "أتقن السلوك المعقد للبلاستيك البنغامي للتطبيقات الصناعية.",
+                    scenario: "أنشئ طلاءً صناعياً يُطبق بانتظام، يسوي نفسه، لكن لا يقطر أو يترهل على الأسطح العمودية.",
+                    targetYieldStress: 6.8,
+                    targetViscosity: 0.18,
+                    tolerance: 0.3,
+                    points: 250,
+                    hint: "الطلاءات الصناعية تتطلب توازناً دقيقاً - إجهاد خضوع كافي لمنع الترهل، لزوجة مثلى للتسوية."
+                }
+            ]
+        };
+
+        // Quiz questions
+        const quizQuestions = {
+            en: [
+                {
+                    question: "What is the main characteristic that distinguishes Bingham plastics from Newtonian fluids?",
+                    options: [
+                        "They have constant viscosity",
+                        "They require a minimum yield stress to start flowing",
+                        "They always flow at any stress level",
+                        "They have no viscosity"
+                    ],
+                    correct: 1,
+                    explanation: "Bingham plastics require a minimum yield stress (τ₀) to overcome before they start flowing, unlike Newtonian fluids that flow at any stress level."
+                },
+                {
+                    question: "In the Bingham equation τ = τ₀ + μₚ(dγ/dt), what does μₚ represent?",
+                    options: [
+                        "Yield stress",
+                        "Shear rate",
+                        "Plastic viscosity",
+                        "Total shear stress"
+                    ],
+                    correct: 2,
+                    explanation: "μₚ represents plastic viscosity, which determines the flow resistance once the material starts flowing."
+                },
+                {
+                    question: "Which material is the best example of a Bingham plastic?",
+                    options: [
+                        "Water",
+                        "Honey",
+                        "Toothpaste",
+                        "Air"
+                    ],
+                    correct: 2,
+                    explanation: "Toothpaste is a classic example of Bingham plastic - it doesn't flow until squeezed with sufficient force."
+                },
+                {
+                    question: "What happens to a Bingham plastic when the applied stress is below the yield stress?",
+                    options: [
+                        "It flows slowly",
+                        "It behaves like a solid",
+                        "It becomes more viscous",
+                        "It changes temperature"
+                    ],
+                    correct: 1,
+                    explanation: "Below the yield stress, Bingham plastics behave like rigid solids and do not flow."
+                },
+                {
+                    question: "In drilling operations, why is the yield stress of drilling mud important?",
+                    options: [
+                        "To make it taste better",
+                        "To change its color",
+                        "To suspend rock cuttings when pumping stops",
+                        "To make it lighter"
+                    ],
+                    correct: 2,
+                    explanation: "High yield stress prevents settled rock cuttings from falling back down the borehole when pumping stops."
+                },
+                {
+                    question: "What is the unit of plastic viscosity in the SI system?",
+                    options: [
+                        "Pa",
+                        "Pa·s",
+                        "m/s",
+                        "kg/m³"
+                    ],
+                    correct: 1,
+                    explanation: "Plastic viscosity is measured in Pa·s (Pascal-seconds) in the SI system."
+                },
+                {
+                    question: "How does increasing yield stress affect material behavior?",
+                    options: [
+                        "Makes it flow more easily",
+                        "Requires more stress to initiate flow",
+                        "Reduces plastic viscosity",
+                        "Has no effect"
+                    ],
+                    correct: 1,
+                    explanation: "Higher yield stress means more force is needed to make the material start flowing."
+                },
+                {
+                    question: "Which superhero character controls yield stress in our game?",
+                    options: [
+                        "FlowMaster",
+                        "ViscosityVixen",
+                        "YieldStorm",
+                        "StressBuster"
+                    ],
+                    correct: 2,
+                    explanation: "YieldStorm is the superhero character who controls yield stress phenomena."
+                },
+                {
+                    question: "What type of flow behavior occurs above the yield stress in Bingham plastics?",
+                    options: [
+                        "No flow",
+                        "Linear relationship between stress and shear rate",
+                        "Exponential flow",
+                        "Random flow"
+                    ],
+                    correct: 1,
+                    explanation: "Above yield stress, Bingham plastics show a linear relationship between stress and shear rate."
+                },
+                {
+                    question: "In paint formulation, what balance is needed for optimal performance?",
+                    options: [
+                        "High yield stress and high plastic viscosity",
+                        "Low yield stress and high plastic viscosity",
+                        "Low yield stress for application, sufficient yield stress to prevent dripping",
+                        "No yield stress needed"
+                    ],
+                    correct: 2,
+                    explanation: "Paint needs low yield stress for easy application but sufficient yield stress to prevent dripping after application."
+                }
+            ],
+            ar: [
+                {
+                    question: "ما هي الخاصية الرئيسية التي تميز بلاستيك بنغام عن السوائل النيوتونية؟",
+                    options: [
+                        "لها لزوجة ثابتة",
+                        "تحتاج لإجهاد خضوع أدنى لبدء التدفق",
+                        "تتدفق دائماً عند أي مستوى إجهاد",
+                        "ليس لها لزوجة"
+                    ],
+                    correct: 1,
+                    explanation: "بلاستيك بنغام يتطلب إجهاد خضوع أدنى (τ₀) للتغلب عليه قبل أن يبدأ التدفق، بخلاف السوائل النيوتونية التي تتدفق عند أي مستوى إجهاد."
+                },
+                {
+                    question: "في معادلة بنغام τ = τ₀ + μₚ(dγ/dt)، ما الذي يمثله μₚ؟",
+                    options: [
+                        "إجهاد الخضوع",
+                        "معدل القص",
+                        "اللزوجة البلاستيكية",
+                        "إجهاد القص الإجمالي"
+                    ],
+                    correct: 2,
+                    explanation: "μₚ يمثل اللزوجة البلاستيكية، والتي تحدد مقاومة التدفق بمجرد أن تبدأ المادة في التدفق."
+                },
+                {
+                    question: "أي مادة هي أفضل مثال على بلاستيك بنغام؟",
+                    options: [
+                        "الماء",
+                        "العسل",
+                        "معجون الأسنان",
+                        "الهواء"
+                    ],
+                    correct: 2,
+                    explanation: "معجون الأسنان هو مثال كلاسيكي على بلاستيك بنغام - لا يتدفق حتى يُعصر بقوة كافية."
+                },
+                {
+                    question: "ما الذي يحدث لبلاستيك بنغام عندما يكون الإجهاد المطبق أقل من إجهاد الخضوع؟",
+                    options: [
+                        "يتدفق ببطء",
+                        "يتصرف كمادة صلبة",
+                        "يصبح أكثر لزوجة",
+                        "يغير درجة الحرارة"
+                    ],
+                    correct: 1,
+                    explanation: "تحت إجهاد الخضوع، يتصرف بلاستيك بنغام كمادة صلبة جامدة ولا يتدفق."
+                },
+                {
+                    question: "في عمليات الحفر، لماذا إجهاد الخضوع لطين الحفر مهم؟",
+                    options: [
+                        "لجعل طعمه أفضل",
+                        "لتغيير لونه",
+                        "لتعليق قطع الصخور عند توقف الضخ",
+                        "لجعله أخف"
+                    ],
+                    correct: 2,
+                    explanation: "إجهاد الخضوع العالي يمنع قطع الصخور المترسبة من السقوط مرة أخرى إلى أسفل بئر الحفر عند توقف الضخ."
+                },
+                {
+                    question: "ما هي وحدة اللزوجة البلاستيكية في النظام الدولي؟",
+                    options: [
+                        "Pa",
+                        "Pa·s",
+                        "m/s",
+                        "kg/m³"
+                    ],
+                    correct: 1,
+                    explanation: "اللزوجة البلاستيكية تُقاس بوحدة Pa·s (باسكال-ثانية) في النظام الدولي."
+                },
+                {
+                    question: "كيف تؤثر زيادة إجهاد الخضوع على سلوك المادة؟",
+                    options: [
+                        "يجعلها تتدفق بسهولة أكبر",
+                        "يتطلب إجهاداً أكبر لبدء التدفق",
+                        "يقلل اللزوجة البلاستيكية",
+                        "ليس له تأثير"
+                    ],
+                    correct: 1,
+                    explanation: "إجهاد الخضوع الأعلى يعني الحاجة لقوة أكبر لجعل المادة تبدأ في التدفق."
+                },
+                {
+                    question: "أي شخصية بطل خارق يتحكم في إجهاد الخضوع في لعبتنا؟",
+                    options: [
+                        "سيد التدفق",
+                        "ساحرة اللزوجة",
+                        "عاصفة الخضوع",
+                        "كاسر الإجهاد"
+                    ],
+                    correct: 2,
+                    explanation: "عاصفة الخضوع هو شخصية البطل الخارق الذي يتحكم في ظواهر إجهاد الخضوع."
+                },
+                {
+                    question: "أي نوع من سلوك التدفق يحدث فوق إجهاد الخضوع في بلاستيك بنغام؟",
+                    options: [
+                        "لا يوجد تدفق",
+                        "علاقة خطية بين الإجهاد ومعدل القص",
+                        "تدفق أسي",
+                        "تدفق عشوائي"
+                    ],
+                    correct: 1,
+                    explanation: "فوق إجهاد الخضوع، يظهر بلاستيك بنغام علاقة خطية بين الإجهاد ومعدل القص."
+                },
+                {
+                    question: "في تركيب الطلاء، أي توازن مطلوب للأداء الأمثل؟",
+                    options: [
+                        "إجهاد خضوع عالي ولزوجة بلاستيكية عالية",
+                        "إجهاد خضوع منخفض ولزوجة بلاستيكية عالية",
+                        "إجهاد خضوع منخفض للتطبيق، إجهاد خضوع كافي لمنع التقطير",
+                        "لا حاجة لإجهاد خضوع"
+                    ],
+                    correct: 2,
+                    explanation: "الطلاء يحتاج إجهاد خضوع منخفض للتطبيق السهل لكن إجهاد خضوع كافي لمنع التقطير بعد التطبيق."
+                }
+            ]
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeLanguage();
+            initializeTabs();
+            initializeHeroes();
+            initializeTheory();
+            initializeSimulator();
+            initializeMissions();
+            initializeQuiz();
+            loadProgress();
+        });
+
+        function initializeLanguage() {
+            const languageSelect = document.getElementById('languageSelect');
+            languageSelect.addEventListener('change', function(e) {
+                currentLanguage = e.target.value;
+                updateLanguage();
+                saveProgress();
+            });
+        }
+
+        function updateLanguage() {
+            const html = document.querySelector('html');
+            const body = document.body;
+            
+            if (currentLanguage === 'ar') {
+                html.setAttribute('dir', 'rtl');
+                html.setAttribute('lang', 'ar');
+                body.classList.add('rtl');
+            } else {
+                html.setAttribute('dir', 'ltr');
+                html.setAttribute('lang', 'en');
+                body.classList.remove('rtl');
+            }
+
+            // Update all elements with data attributes
+            document.querySelectorAll('[data-en]').forEach(element => {
+                if (currentLanguage === 'ar' && element.hasAttribute('data-ar')) {
+                    element.textContent = element.getAttribute('data-ar');
+                } else {
+                    element.textContent = element.getAttribute('data-en');
+                }
+            });
+
+            // Update dynamic content
+            updateDialogue();
+            updateMissionsDisplay();
+            updateQuizLanguage();
+        }
+
+        function initializeTabs() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetTab = this.getAttribute('data-tab');
+                    
+                    // Update active tab button
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show target content
+                    tabContents.forEach(content => {
+                        if (content.id === targetTab + 'Section') {
+                            content.classList.remove('hidden');
+                        } else {
+                            content.classList.add('hidden');
+                        }
+                    });
+                    
+                    currentTab = targetTab;
+                    
+                    // Initialize tab-specific content
+                    if (targetTab === 'theory' && !flowChart) {
+                        initializeFlowChart();
+                    }
+                    if (targetTab === 'simulator') {
+                        updateSimulator();
+                    }
+                });
+            });
+        }
+
+        function initializeHeroes() {
+            const nextDialogueBtn = document.getElementById('nextDialogue');
+            nextDialogueBtn.addEventListener('click', nextDialogue);
+            updateDialogue();
+        }
+
+        function nextDialogue() {
+            dialogueIndex = (dialogueIndex + 1) % dialogues[currentLanguage].length;
+            updateDialogue();
+        }
+
+        function updateDialogue() {
+            const dialogue = dialogues[currentLanguage][dialogueIndex];
+            const speakerAvatar = document.getElementById('speakerAvatar');
+            const speakerName = document.getElementById('speakerName');
+            const characterDialogue = document.getElementById('characterDialogue');
+
+            // Update avatar
+            speakerAvatar.className = `${dialogue.avatar}-avatar character-avatar mr-4`;
+            
+            // Update speaker name and dialogue
+            speakerName.textContent = dialogue.character;
+            characterDialogue.textContent = dialogue.text;
+        }
+
+        function initializeTheory() {
+            // Theory content is mostly static, but we initialize the flow chart when needed
+        }
+
+        function initializeFlowChart() {
+            const ctx = document.getElementById('flowChart').getContext('2d');
+            
+            // Generate data points for Bingham and Newtonian fluids
+            const shearRates = [];
+            const binghamStress = [];
+            const newtonianStress = [];
+            
+            const yieldStress = 5; // Pa
+            const plasticViscosity = 0.1; // Pa·s
+            const newtonianViscosity = 0.05; // Pa·s
+
+            for (let rate = 0; rate <= 100; rate += 2) {
+                shearRates.push(rate);
+                
+                // Bingham plastic: τ = τ₀ + μₚ(dγ/dt)
+                if (rate === 0) {
+                    binghamStress.push(yieldStress);
+                } else {
+                    binghamStress.push(yieldStress + plasticViscosity * rate);
+                }
+                
+                // Newtonian fluid: τ = μ(dγ/dt)
+                newtonianStress.push(newtonianViscosity * rate);
+            }
+
+            flowChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: shearRates,
+                    datasets: [{
+                        label: currentLanguage === 'ar' ? 'بلاستيك بنغام' : 'Bingham Plastic',
+                        data: binghamStress,
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.1,
+                        pointRadius: 2
+                    }, {
+                        label: currentLanguage === 'ar' ? 'سائل نيوتوني' : 'Newtonian Fluid',
+                        data: newtonianStress,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.1,
+                        pointRadius: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: currentLanguage === 'ar' ? 'معدل القص (s⁻¹)' : 'Shear Rate (s⁻¹)',
+                                color: '#fff'
+                            },
+                            ticks: { color: '#ccc' },
+                            grid: { color: '#374151' }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: currentLanguage === 'ar' ? 'إجهاد القص (Pa)' : 'Shear Stress (Pa)',
+                                color: '#fff'
+                            },
+                            ticks: { color: '#ccc' },
+                            grid: { color: '#374151' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#fff' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeSimulator() {
+            // Slider event listeners
+            const yieldStressSlider = document.getElementById('yieldStressSlider');
+            const plasticViscositySlider = document.getElementById('plasticViscositySlider');
+            const appliedStressSlider = document.getElementById('appliedStressSlider');
+            const materialPreset = document.getElementById('materialPreset');
+            const resetBtn = document.getElementById('resetSimulator');
+            const animateBtn = document.getElementById('animateFlow');
+            const pauseBtn = document.getElementById('pauseFlow');
+
+            yieldStressSlider.addEventListener('input', updateSimulator);
+            plasticViscositySlider.addEventListener('input', updateSimulator);
+            appliedStressSlider.addEventListener('input', updateSimulator);
+            materialPreset.addEventListener('change', applyMaterialPreset);
+            resetBtn.addEventListener('click', resetSimulator);
+            animateBtn.addEventListener('click', startFlowAnimation);
+            pauseBtn.addEventListener('click', pauseFlowAnimation);
+
+            updateSimulator();
+            initializeFlowCanvas();
+        }
+
+        function updateSimulator() {
+            const yieldStress = parseFloat(document.getElementById('yieldStressSlider').value);
+            const plasticViscosity = parseFloat(document.getElementById('plasticViscositySlider').value);
+            const appliedStress = parseFloat(document.getElementById('appliedStressSlider').value);
+
+            // Update display values
+            document.getElementById('yieldStressValue').textContent = yieldStress.toFixed(1);
+            document.getElementById('plasticViscosityValue').textContent = plasticViscosity.toFixed(2);
+            document.getElementById('appliedStressValue').textContent = appliedStress.toFixed(1);
+
+            // Calculate flow parameters
+            const isFlowing = appliedStress > yieldStress;
+            const shearRate = isFlowing ? (appliedStress - yieldStress) / plasticViscosity : 0;
+            const flowVelocity = shearRate * 0.001; // Simplified conversion
+            const reynoldsNumber = isFlowing ? flowVelocity * 1000 * 0.01 / (plasticViscosity * 1000) : 0;
+
+            // Update flow status
+            const flowStatus = document.getElementById('flowStatus');
+            const flowIndicator = document.getElementById('flowIndicator');
+            const flowStatusText = document.getElementById('flowStatusText');
+
+            if (isFlowing) {
+                flowStatus.className = 'mb-4 p-4 rounded-lg bg-green-900 bg-opacity-30';
+                flowIndicator.className = 'w-4 h-4 rounded-full mr-3 bg-green-500 glow-effect';
+                flowStatusText.textContent = currentLanguage === 'ar' ? 'يتدفق' : 'Flowing';
+            } else {
+                flowStatus.className = 'mb-4 p-4 rounded-lg bg-red-900 bg-opacity-30';
+                flowIndicator.className = 'w-4 h-4 rounded-full mr-3 bg-red-500';
+                flowStatusText.textContent = currentLanguage === 'ar' ? 'لا يتدفق' : 'Not Flowing';
+            }
+
+            // Update calculations
+            document.getElementById('shearRate').textContent = shearRate.toFixed(2) + ' s⁻¹';
+            document.getElementById('flowVelocity').textContent = flowVelocity.toFixed(4) + ' m/s';
+            document.getElementById('reynoldsNumber').textContent = reynoldsNumber.toFixed(2);
+
+            updateFlowVisualization(isFlowing, shearRate);
+        }
+
+        function applyMaterialPreset() {
+            const preset = document.getElementById('materialPreset').value;
+            const presets = {
+                toothpaste: { yieldStress: 8.5, plasticViscosity: 0.05 },
+                clay: { yieldStress: 15.0, plasticViscosity: 0.8 },
+                paint: { yieldStress: 3.0, plasticViscosity: 0.15 },
+                drilling_mud: { yieldStress: 12.0, plasticViscosity: 0.25 }
+            };
+
+            if (presets[preset]) {
+                document.getElementById('yieldStressSlider').value = presets[preset].yieldStress;
+                document.getElementById('plasticViscositySlider').value = presets[preset].plasticViscosity;
+                updateSimulator();
+            }
+        }
+
+        function resetSimulator() {
+            document.getElementById('yieldStressSlider').value = 5.0;
+            document.getElementById('plasticViscositySlider').value = 0.1;
+            document.getElementById('appliedStressSlider').value = 10.0;
+            document.getElementById('materialPreset').value = 'custom';
+            updateSimulator();
+        }
+
+        function initializeFlowCanvas() {
+            const canvas = document.getElementById('flowCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas size
+            canvas.width = 800;
+            canvas.height = 400;
+            
+            drawStaticElements(ctx);
+        }
+
+        function drawStaticElements(ctx) {
+            // Clear canvas
+            ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+            
+            // Draw pipe/channel
+            ctx.fillStyle = '#374151';
+            ctx.fillRect(50, 150, 700, 100);
+            
+            // Draw pipe walls
+            ctx.fillStyle = '#1f2937';
+            ctx.fillRect(50, 140, 700, 10);
+            ctx.fillRect(50, 250, 700, 10);
+            
+            // Draw stress arrows
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const x = 100 + i * 150;
+                ctx.moveTo(x, 100);
+                ctx.lineTo(x, 140);
+                // Arrowhead
+                ctx.lineTo(x - 5, 135);
+                ctx.moveTo(x, 140);
+                ctx.lineTo(x + 5, 135);
+            }
+            ctx.stroke();
+            
+            // Label
+            ctx.fillStyle = '#f59e0b';
+            ctx.font = '14px Arial';
+            ctx.fillText('Applied Stress', 350, 120);
+        }
+
+        function updateFlowVisualization(isFlowing, shearRate) {
+            const canvas = document.getElementById('flowCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            drawStaticElements(ctx);
+            
+            if (isFlowing) {
+                // Draw flow particles
+                const particleCount = Math.min(20, Math.max(5, shearRate * 2));
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const x = 80 + Math.random() * 640;
+                    const y = 160 + Math.random() * 80;
+                    const velocity = shearRate * 5;
+                    
+                    // Velocity profile (parabolic for simplicity)
+                    const centerDistance = Math.abs((y - 200) / 40);
+                    const adjustedVelocity = velocity * (1 - centerDistance * centerDistance);
+                    
+                    ctx.fillStyle = `rgba(59, 130, 246, ${0.6 + Math.random() * 0.4})`;
+                    ctx.beginPath();
+                    ctx.ellipse(x, y, 3, 2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Velocity vector
+                    ctx.strokeStyle = '#3b82f6';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x + adjustedVelocity * 2, y);
+                    ctx.stroke();
+                }
+                
+                // Flow direction indicator
+                ctx.fillStyle = '#10b981';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText('→ FLOW', 650, 200);
+            } else {
+                // Draw static material
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.3)';
+                ctx.fillRect(80, 160, 640, 80);
+                
+                // Static indicator
+                ctx.fillStyle = '#ef4444';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText('STATIC', 650, 200);
+            }
+        }
+
+        function startFlowAnimation() {
+            if (flowAnimationId) return;
+            
+            const canvas = document.getElementById('flowCanvas');
+            const ctx = canvas.getContext('2d');
+            let animationTime = 0;
+            
+            function animate() {
+                animationTime += 0.1;
+                
+                const yieldStress = parseFloat(document.getElementById('yieldStressSlider').value);
+                const appliedStress = parseFloat(document.getElementById('appliedStressSlider').value);
+                const isFlowing = appliedStress > yieldStress;
+                
+                drawStaticElements(ctx);
+                
+                if (isFlowing) {
+                    // Animated particles
+                    for (let i = 0; i < 15; i++) {
+                        const baseX = 80 + (i * 45 + animationTime * 50) % 640;
+                        const y = 170 + Math.sin(i + animationTime) * 30 + 30;
+                        
+                        ctx.fillStyle = `hsl(${200 + i * 10}, 70%, ${50 + Math.sin(animationTime + i) * 20}%)`;
+                        ctx.beginPath();
+                        ctx.arc(baseX, y, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        // Tail effect
+                        ctx.strokeStyle = ctx.fillStyle;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(baseX - 10, y);
+                        ctx.lineTo(baseX, y);
+                        ctx.stroke();
+                    }
+                }
+                
+                flowAnimationId = requestAnimationFrame(animate);
+            }
+            
+            animate();
+        }
+
+        function pauseFlowAnimation() {
+            if (flowAnimationId) {
+                cancelAnimationFrame(flowAnimationId);
+                flowAnimationId = null;
+            }
+        }
+
+        function initializeMissions() {
+            generateMissions();
+            
+            // Mission modal event listeners
+            document.getElementById('closeMission').addEventListener('click', closeMissionModal);
+            document.getElementById('missionHint').addEventListener('click', showMissionHint);
+            document.getElementById('submitMission').addEventListener('click', submitMission);
+        }
+
+        function generateMissions() {
+            const missionsGrid = document.getElementById('missionsGrid');
+            const missionData = missions[currentLanguage];
+            
+            missionsGrid.innerHTML = '';
+            
+            missionData.forEach((mission, index) => {
+                const isCompleted = localStorage.getItem(`mission_${mission.id}_completed`) === 'true';
+                const difficultyColor = {
+                    'Easy': 'bg-green-600',
+                    'Medium': 'bg-yellow-600', 
+                    'Hard': 'bg-red-600',
+                    'Expert': 'bg-purple-600',
+                    'سهل': 'bg-green-600',
+                    'متوسط': 'bg-yellow-600',
+                    'صعب': 'bg-red-600',
+                    'خبير': 'bg-purple-600'
+                };
+
+                const card = document.createElement('div');
+                card.className = `mission-card p-6 rounded-xl cursor-pointer transform hover:scale-105 transition-all duration-300 ${isCompleted ? 'opacity-75' : ''}`;
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center">
+                            <div class="${mission.character.toLowerCase()}-avatar character-avatar mr-3" style="width: 40px; height: 40px;">
+                                <i class="fas fa-${mission.character === 'FlowMaster' ? 'water' : mission.character === 'ViscosityVixen' ? 'tint' : 'bolt'} character-icon" style="font-size: 1rem;"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-400">${mission.character}</div>
+                                <div class="text-xs ${difficultyColor[mission.difficulty]} px-2 py-1 rounded-full">${mission.difficulty}</div>
+                            </div>
+                        </div>
+                        ${isCompleted ? '<i class="fas fa-check-circle text-green-400 text-2xl"></i>' : ''}
+                    </div>
+                    <h4 class="hero-font text-lg font-bold mb-2">${mission.title}</h4>
+                    <p class="text-sm text-gray-300 mb-4">${mission.description}</p>
+                    <div class="flex justify-between items-center">
+                        <div class="text-yellow-400 font-bold">${mission.points} pts</div>
+                        <button class="bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-sm transition-colors">
+                            ${currentLanguage === 'ar' ? 'ابدأ' : 'Start'}
+                        </button>
+                    </div>
+                `;
+                
+                card.addEventListener('click', () => openMissionModal(mission));
+                missionsGrid.appendChild(card);
+            });
+            
+            updateMissionProgress();
+        }
+
+        function updateMissionsDisplay() {
+            generateMissions();
+        }
+
+        function openMissionModal(mission) {
+            document.getElementById('missionTitle').textContent = mission.title;
+            
+            const missionContent = document.getElementById('missionContent');
+            missionContent.innerHTML = `
+                <div class="bg-gray-700 rounded-lg p-4 mb-4">
+                    <h4 class="font-bold mb-2" data-en="Mission Briefing" data-ar="موجز المهمة">${currentLanguage === 'ar' ? 'موجز المهمة' : 'Mission Briefing'}</h4>
+                    <p class="text-sm">${mission.scenario}</p>
+                </div>
+                <div class="bg-gray-700 rounded-lg p-4 mb-4">
+                    <h4 class="font-bold mb-2" data-en="Objective" data-ar="الهدف">${currentLanguage === 'ar' ? 'الهدف' : 'Objective'}</h4>
+                    <p class="text-sm">${mission.objective}</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">
+                            ${currentLanguage === 'ar' ? 'إجهاد الخضوع المطلوب' : 'Target Yield Stress'}: <span id="missionYieldValue">${mission.targetYieldStress}</span> Pa
+                        </label>
+                        <input type="range" id="missionYieldSlider" min="0" max="25" step="0.1" value="5" class="w-full">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">
+                            ${currentLanguage === 'ar' ? 'اللزوجة البلاستيكية المطلوبة' : 'Target Plastic Viscosity'}: <span id="missionViscosityValue">${mission.targetViscosity}</span> Pa·s
+                        </label>
+                        <input type="range" id="missionViscositySlider" min="0.01" max="1" step="0.01" value="0.1" class="w-full">
+                    </div>
+                </div>
+                <div class="bg-gray-700 rounded-lg p-4">
+                    <div class="flex justify-between items-center">
+                        <span>${currentLanguage === 'ar' ? 'دقة التطابق:' : 'Match Accuracy:'}</span>
+                        <span id="matchAccuracy" class="font-bold text-yellow-400">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-600 rounded-full h-2 mt-2">
+                        <div id="accuracyBar" class="bg-gradient-to-r from-red-500 via-yellow-500 to-green-500 h-2 rounded-full transition-all" style="width: 0%"></div>
+                    </div>
+                </div>
+            `;
+            
+            // Store current mission
+            window.currentMission = mission;
+            
+            // Add event listeners for sliders
+            document.getElementById('missionYieldSlider').addEventListener('input', updateMissionAccuracy);
+            document.getElementById('missionViscositySlider').addEventListener('input', updateMissionAccuracy);
+            
+            document.getElementById('missionModal').classList.remove('hidden');
+        }
+
+        function updateMissionAccuracy() {
+            const mission = window.currentMission;
+            const yieldValue = parseFloat(document.getElementById('missionYieldSlider').value);
+            const viscosityValue = parseFloat(document.getElementById('missionViscositySlider').value);
+            
+            document.getElementById('missionYieldValue').textContent = yieldValue.toFixed(1);
+            document.getElementById('missionViscosityValue').textContent = viscosityValue.toFixed(3);
+            
+            // Calculate accuracy
+            const yieldError = Math.abs(yieldValue - mission.targetYieldStress) / mission.tolerance;
+            const viscosityError = Math.abs(viscosityValue - mission.targetViscosity) / (mission.tolerance * 0.1);
+            
+            const yieldAccuracy = Math.max(0, 100 - (yieldError * 100));
+            const viscosityAccuracy = Math.max(0, 100 - (viscosityError * 100));
+            const totalAccuracy = (yieldAccuracy + viscosityAccuracy) / 2;
+            
+            document.getElementById('matchAccuracy').textContent = totalAccuracy.toFixed(1) + '%';
+            document.getElementById('accuracyBar').style.width = totalAccuracy + '%';
+        }
+
+        function closeMissionModal() {
+            document.getElementById('missionModal').classList.add('hidden');
+        }
+
+        function showMissionHint() {
+            const mission = window.currentMission;
+            alert(mission.hint);
+        }
+
+        function submitMission() {
+            const mission = window.currentMission;
+            const accuracy = parseFloat(document.getElementById('matchAccuracy').textContent);
+            
+            if (accuracy >= 85) {
+                // Mission completed successfully
+                localStorage.setItem(`mission_${mission.id}_completed`, 'true');
+                const points = Math.floor((accuracy / 100) * mission.points);
+                totalGameScore += points;
+                completedMissionsCount++;
+                
+                alert(`${currentLanguage === 'ar' ? 'مهمة مكتملة!' : 'Mission Completed!'} ${currentLanguage === 'ar' ? 'النقاط المكتسبة:' : 'Points earned:'} ${points}`);
+                
+                updateMissionProgress();
+                generateMissions();
+                closeMissionModal();
+                saveProgress();
+            } else {
+                alert(`${currentLanguage === 'ar' ? 'دقة غير كافية! يجب الوصول إلى 85% على الأقل.' : 'Insufficient accuracy! Need at least 85% match.'} ${currentLanguage === 'ar' ? 'الحالية:' : 'Current:'} ${accuracy.toFixed(1)}%`);
+            }
+        }
+
+        function updateMissionProgress() {
+            const completed = missions[currentLanguage].filter(m => localStorage.getItem(`mission_${m.id}_completed`) === 'true').length;
+            const total = missions[currentLanguage].length;
+            
+            document.getElementById('completedMissions').textContent = completed;
+            document.getElementById('totalMissions').textContent = total;
+            document.getElementById('totalScore').textContent = totalGameScore;
+            
+            // Update progress ring
+            const progressPercentage = (completed / total) * 100;
+            const circle = document.getElementById('progressCircle');
+            const circumference = 2 * Math.PI * 26;
+            const offset = circumference - (progressPercentage / 100) * circumference;
+            
+            circle.style.strokeDasharray = circumference;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        function initializeQuiz() {
+            quizData = [...quizQuestions[currentLanguage]];
+            shuffleArray(quizData);
+            
+            document.getElementById('totalQuestions').textContent = quizData.length;
+            
+            // Event listeners
+            document.getElementById('nextQuestion').addEventListener('click', nextQuestion);
+            document.getElementById('prevQuestion').addEventListener('click', prevQuestion);
+            document.getElementById('retakeQuiz').addEventListener('click', retakeQuiz);
+            
+            displayQuestion();
+        }
+
+        function updateQuizLanguage() {
+            if (quizData.length === 0) {
+                quizData = [...quizQuestions[currentLanguage]];
+                shuffleArray(quizData);
+                currentQuestionIndex = 0;
+                displayQuestion();
+            }
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function displayQuestion() {
+            if (currentQuestionIndex >= quizData.length) {
+                showQuizResults();
+                return;
+            }
+            
+            const question = quizData[currentQuestionIndex];
+            
+            document.getElementById('questionNumber').textContent = currentQuestionIndex + 1;
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('quizProgress').style.width = ((currentQuestionIndex + 1) / quizData.length) * 100 + '%';
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'quiz-option p-4 rounded-lg border-2 border-gray-600 cursor-pointer hover:border-blue-500';
+                optionDiv.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-6 h-6 rounded-full border-2 border-gray-400 mr-3 flex items-center justify-center">
+                            <div class="w-3 h-3 rounded-full bg-blue-500 hidden option-selected"></div>
+                        </div>
+                        <span>${option}</span>
+                    </div>
+                `;
+                
+                optionDiv.addEventListener('click', () => selectOption(index, optionDiv));
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            // Update navigation buttons
+            document.getElementById('prevQuestion').disabled = currentQuestionIndex === 0;
+            document.getElementById('nextQuestion').textContent = currentQuestionIndex === quizData.length - 1 ? 
+                (currentLanguage === 'ar' ? 'إنهاء' : 'Finish') : 
+                (currentLanguage === 'ar' ? 'التالي' : 'Next');
+                
+            // Restore previous answer if exists
+            if (userAnswers[currentQuestionIndex] !== undefined) {
+                const selectedOption = optionsContainer.children[userAnswers[currentQuestionIndex]];
+                selectOption(userAnswers[currentQuestionIndex], selectedOption, false);
+            }
+        }
+
+        function selectOption(index, optionElement, updateAnswer = true) {
+            // Clear previous selections
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                option.classList.remove('ring-2', 'ring-blue-500');
+                option.querySelector('.option-selected').classList.add('hidden');
+            });
+            
+            // Select current option
+            optionElement.classList.add('ring-2', 'ring-blue-500');
+            optionElement.querySelector('.option-selected').classList.remove('hidden');
+            
+            if (updateAnswer) {
+                userAnswers[currentQuestionIndex] = index;
+            }
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestionIndex] === undefined) {
+                alert(currentLanguage === 'ar' ? 'يرجى اختيار إجابة!' : 'Please select an answer!');
+                return;
+            }
+            
+            if (currentQuestionIndex === quizData.length - 1) {
+                showQuizResults();
+            } else {
+                currentQuestionIndex++;
+                displayQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+
+        function showQuizResults() {
+            // Calculate score
+            let correctAnswers = 0;
+            quizData.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    correctAnswers++;
+                }
+            });
+            
+            quizScore = Math.round((correctAnswers / quizData.length) * 100);
+            
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('quizResults').classList.remove('hidden');
+            
+            document.getElementById('finalScore').textContent = quizScore;
+            document.getElementById('maxScore').textContent = '100';
+            
+            // Performance feedback
+            const performanceText = document.getElementById('performanceText');
+            let performanceMessage = '';
+            
+            if (quizScore >= 90) {
+                performanceMessage = currentLanguage === 'ar' ? 
+                    'ممتاز! أنت تتقن نموذج البلاستيك البنغامي!' :
+                    'Excellent! You have mastered the Bingham Plastic Model!';
+                performanceText.className = 'text-green-400 font-bold';
+            } else if (quizScore >= 70) {
+                performanceMessage = currentLanguage === 'ar' ? 
+                    'جيد جداً! فهمك قوي للمفاهيم الأساسية.' :
+                    'Very Good! You have a strong understanding of the core concepts.';
+                performanceText.className = 'text-yellow-400 font-bold';
+            } else if (quizScore >= 50) {
+                performanceMessage = currentLanguage === 'ar' ? 
+                    'جيد. راجع النظرية وحاول مرة أخرى.' :
+                    'Good. Review the theory and try again.';
+                performanceText.className = 'text-orange-400 font-bold';
+            } else {
+                performanceMessage = currentLanguage === 'ar' ? 
+                    'يحتاج للمراجعة. ادرس المواد مرة أخرى.' :
+                    'Needs Review. Study the materials again.';
+                performanceText.className = 'text-red-400 font-bold';
+            }
+            
+            performanceText.textContent = performanceMessage;
+            
+            // Add to total game score
+            totalGameScore += quizScore * 2;
+            saveProgress();
+        }
+
+        function retakeQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            quizScore = 0;
+            
+            quizData = [...quizQuestions[currentLanguage]];
+            shuffleArray(quizData);
+            
+            document.getElementById('quizResults').classList.add('hidden');
+            document.getElementById('quizContainer').classList.remove('hidden');
+            
+            displayQuestion();
+        }
+
+        function saveProgress() {
+            const progress = {
+                language: currentLanguage,
+                totalScore: totalGameScore,
+                completedMissions: completedMissionsCount,
+                quizBestScore: quizScore
+            };
+            
+            localStorage.setItem('superhero_bingham_progress', JSON.stringify(progress));
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem('superhero_bingham_progress');
+            if (saved) {
+                const progress = JSON.parse(saved);
+                currentLanguage = progress.language || 'en';
+                totalGameScore = progress.totalScore || 0;
+                completedMissionsCount = progress.completedMissions || 0;
+                
+                // Update language selector
+                document.getElementById('languageSelect').value = currentLanguage;
+                updateLanguage();
+            }
+        }
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"rayId":"96d879cb9cf561a7","serverTiming":{"name":{"cfExtPri":true,"cfEdge":true,"cfOrigin":true,"cfL4":true,"cfSpeedBrain":true,"cfCacheStatus":true}},"version":"2025.7.0","token":"4edd5f8ec12a48cfa682ab8261b80a79"}' crossorigin="anonymous"></script>
+</body>
+</html>
+    <script id="html_badge_script1">
+        window.__genspark_remove_badge_link = "https://www.genspark.ai/api/html_badge/" +
+            "remove_badge?token=To%2FBnjzloZ3UfQdcSaYfDi8OHwByknpLc%2Fg6eFzWBXzZ3olbJ0Oo8O1evuEsPAgiSg9mcvwxaxWnjFmW6JXQN%2FJ9kKxmQ8f8QPfqKCDQt4iolZlWd18rq3bYX3S1LY2Ze%2BFJnKx50gTLn4lP3tIkBeBLBxByC%2FnAbTtAnHU%2FkY3I80N9Ezs9hPHq4pRhQqLlGm3yLwlUthPXSIWJcVIeFG3zvEl9kLzhX7sQc5xfbrVj%2BNENmh6cPolQS0ktbRCsDhT57BGvhxvxycoTXIvyrFytI48wPlaUUdbIc8dT1gCz5ZfgG0%2B%2Bl2%2B68s93jrk%2B%2B4SYqUjHGY05YT4UBql6vclLO0ckMWkUY3%2BJUGgX9VteCZv%2FZIb%2BrberXL1NReO0arNbCwapARyijO4sz7gz%2FgTXfUi2eNBs9%2BWRtT1OgtDRcO%2FVsrlg431XzDNc1jr3QfsGKqgNX19P1uZxZPUp8ORAV1owUht5u6TLTA2dpyaSM3eKukrdpKjVfjH%2B7pnxcZInqomLO254fN%2FMBkduyg%3D%3D";
+        window.__genspark_locale = "en-US";
+        window.__genspark_token = "To/BnjzloZ3UfQdcSaYfDi8OHwByknpLc/g6eFzWBXzZ3olbJ0Oo8O1evuEsPAgiSg9mcvwxaxWnjFmW6JXQN/J9kKxmQ8f8QPfqKCDQt4iolZlWd18rq3bYX3S1LY2Ze+FJnKx50gTLn4lP3tIkBeBLBxByC/nAbTtAnHU/kY3I80N9Ezs9hPHq4pRhQqLlGm3yLwlUthPXSIWJcVIeFG3zvEl9kLzhX7sQc5xfbrVj+NENmh6cPolQS0ktbRCsDhT57BGvhxvxycoTXIvyrFytI48wPlaUUdbIc8dT1gCz5ZfgG0++l2+68s93jrk++4SYqUjHGY05YT4UBql6vclLO0ckMWkUY3+JUGgX9VteCZv/ZIb+rberXL1NReO0arNbCwapARyijO4sz7gz/gTXfUi2eNBs9+WRtT1OgtDRcO/Vsrlg431XzDNc1jr3QfsGKqgNX19P1uZxZPUp8ORAV1owUht5u6TLTA2dpyaSM3eKukrdpKjVfjH+7pnxcZInqomLO254fN/MBkduyg==";
+    </script>
+    
+        <script id="html_badge_script2" src="https://www.genspark.ai/html_badge.js"></script>
+        
+    <script id="html_notice_dialog_script" src="https://www.genspark.ai/notice_dialog.js"></script>
+    
