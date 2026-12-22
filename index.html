@@ -351,8 +351,8 @@
 
                     <div class="bg-gray-800 rounded-xl p-6">
                         <h4 class="text-xl font-bold mb-4 text-pink-400" data-en="Plastic Viscosity (μₚ)" data-ar="اللزوجة البلاستيكية">Plastic Viscosity (μₚ)</h4>
-                        <p class="mb-4" data-en="The slope of the stress-strain curve after yield stress is exceeded. Determines flow resistance once flowing begins." data-ar="ميل منحنى الإجهاد والانفعال بعد تجاوز إجهاد الخضوع. يحدد مقاومة التدفق بمجرد بداية التدفق.">
-                            The slope of the stress-strain curve after yield stress is exceeded. Determines flow resistance once flowing begins.
+                        <p class="mb-4" data-en="The slope of the shear stress against shear rate line above the yield stress. Determines flow resistance once flowing begins." data-ar="ميل خط إجهاد القص مقابل معدل القص بعد تجاوز إجهاد الخضوع. يحدد مقاومة التدفق بمجرد بداية التدفق.">
+                            The slope of the shear stress against shear rate line above the yield stress. Determines flow resistance once flowing begins.
                         </p>
                         <div class="bg-pink-900 bg-opacity-30 rounded-lg p-4">
                             <strong data-en="Controls:" data-ar="يتحكم في:">Controls:</strong>
@@ -1349,7 +1349,7 @@
             const isFlowing = appliedStress > yieldStress;
             const shearRate = isFlowing ? (appliedStress - yieldStress) / plasticViscosity : 0;
             const flowVelocity = shearRate * 0.001; // Simplified conversion
-            const reynoldsNumber = isFlowing ? flowVelocity * 1000 * 0.01 / (plasticViscosity * 1000) : 0;
+            const reynoldsNumber = isFlowing ? 1000 * flowVelocity * 0.01 / plasticViscosity : 0;
 
             // Update flow status
             const flowStatus = document.getElementById('flowStatus');
@@ -1443,6 +1443,14 @@
             ctx.fillText('Applied Stress', 350, 120);
         }
 
+        // Relative speed across the channel, from 0 at the wall to 1 in the plug. The plug fills the share of the
+        // channel where the local stress is below the yield stress.
+        function binghamProfile(d) {
+            const y0 = parseFloat(document.getElementById('yieldStressSlider').value), tau = parseFloat(document.getElementById('appliedStressSlider').value);
+            const plug = Math.min(1, y0 / tau), a = Math.min(1, Math.abs(d));
+            return a <= plug ? 1 : 1 - Math.pow((a - plug) / (1 - plug), 2);
+        }
+
         function updateFlowVisualization(isFlowing, shearRate) {
             const canvas = document.getElementById('flowCanvas');
             const ctx = canvas.getContext('2d');
@@ -1458,9 +1466,8 @@
                     const y = 160 + Math.random() * 80;
                     const velocity = shearRate * 5;
                     
-                    // Velocity profile (parabolic for simplicity)
-                    const centerDistance = Math.abs((y - 200) / 40);
-                    const adjustedVelocity = velocity * (1 - centerDistance * centerDistance);
+                    // Bingham profile: a solid plug moves in the middle, and only the layers near the walls shear
+                    const adjustedVelocity = velocity * binghamProfile((y - 200) / 40);
                     
                     ctx.fillStyle = `rgba(59, 130, 246, ${0.6 + Math.random() * 0.4})`;
                     ctx.beginPath();
@@ -1511,8 +1518,8 @@
                 if (isFlowing) {
                     // Animated particles
                     for (let i = 0; i < 15; i++) {
-                        const baseX = 80 + (i * 45 + animationTime * 50) % 640;
-                        const y = 170 + Math.sin(i + animationTime) * 30 + 30;
+                        const y = 164 + i * 5.1;
+                        const baseX = 80 + (i * 97 + animationTime * 50 * binghamProfile((y - 200) / 40)) % 640;
                         
                         ctx.fillStyle = `hsl(${200 + i * 10}, 70%, ${50 + Math.sin(animationTime + i) * 20}%)`;
                         ctx.beginPath();
@@ -1622,13 +1629,13 @@
                 <div class="grid grid-cols-2 gap-4 mb-4">
                     <div>
                         <label class="block text-sm font-medium mb-2">
-                            ${currentLanguage === 'ar' ? 'إجهاد الخضوع المطلوب' : 'Target Yield Stress'}: <span id="missionYieldValue">${mission.targetYieldStress}</span> Pa
+                            ${currentLanguage === 'ar' ? 'إجهاد الخضوع الذي اخترته' : 'Your yield stress'}: <span id="missionYieldValue">5.0</span> Pa
                         </label>
                         <input type="range" id="missionYieldSlider" min="0" max="25" step="0.1" value="5" class="w-full">
                     </div>
                     <div>
                         <label class="block text-sm font-medium mb-2">
-                            ${currentLanguage === 'ar' ? 'اللزوجة البلاستيكية المطلوبة' : 'Target Plastic Viscosity'}: <span id="missionViscosityValue">${mission.targetViscosity}</span> Pa·s
+                            ${currentLanguage === 'ar' ? 'اللزوجة البلاستيكية التي اخترتها' : 'Your plastic viscosity'}: <span id="missionViscosityValue">0.100</span> Pa·s
                         </label>
                         <input type="range" id="missionViscositySlider" min="0.01" max="1" step="0.01" value="0.1" class="w-full">
                     </div>
@@ -1644,6 +1651,11 @@
                 </div>
             `;
             
+            const note = document.createElement('p');
+            note.id = 'missionNote'; note.className = 'text-sm mt-4 text-yellow-300'; note.setAttribute('role', 'status');
+            note.textContent = currentLanguage === 'ar' ? 'القيم توضيحية ومقيسة لتناسب أشرطة التمرير، وليست خصائص مقاسة.' : 'Values are illustrative and scaled to fit the sliders. They are not measured properties.';
+            missionContent.appendChild(note);
+
             // Store current mission
             window.currentMission = mission;
             
@@ -1680,7 +1692,7 @@
 
         function showMissionHint() {
             const mission = window.currentMission;
-            alert(mission.hint);
+            document.getElementById('missionNote').textContent = mission.hint;
         }
 
         function submitMission() {
@@ -1689,19 +1701,22 @@
             
             if (accuracy >= 85) {
                 // Mission completed successfully
+                const alreadyDone = localStorage.getItem(`mission_${mission.id}_completed`) === 'true';
                 localStorage.setItem(`mission_${mission.id}_completed`, 'true');
                 const points = Math.floor((accuracy / 100) * mission.points);
-                totalGameScore += points;
-                completedMissionsCount++;
+                if (!alreadyDone) totalGameScore += points;
+                completedMissionsCount = missions.en.filter(m => localStorage.getItem(`mission_${m.id}_completed`) === 'true').length;
                 
-                alert(`${currentLanguage === 'ar' ? 'مهمة مكتملة!' : 'Mission Completed!'} ${currentLanguage === 'ar' ? 'النقاط المكتسبة:' : 'Points earned:'} ${points}`);
+showToast(`${currentLanguage === 'ar' ? 'مهمة مكتملة!' : 'Mission Completed!'} ${currentLanguage === 'ar' ? 'النقاط المكتسبة:' : 'Points earned:'} ${points}`);
                 
                 updateMissionProgress();
                 generateMissions();
                 closeMissionModal();
                 saveProgress();
             } else {
-                alert(`${currentLanguage === 'ar' ? 'دقة غير كافية! يجب الوصول إلى 85% على الأقل.' : 'Insufficient accuracy! Need at least 85% match.'} ${currentLanguage === 'ar' ? 'الحالية:' : 'Current:'} ${accuracy.toFixed(1)}%`);
+const dy = parseFloat(document.getElementById('missionYieldSlider').value) - mission.targetYieldStress, dv = parseFloat(document.getElementById('missionViscositySlider').value) - mission.targetViscosity;
+                const ar = currentLanguage === 'ar', word = (d, t) => Math.abs(d) <= t * 0.15 ? (ar ? 'مناسب' : 'about right') : d > 0 ? (ar ? 'مرتفع' : 'too high') : (ar ? 'منخفض' : 'too low');
+                document.getElementById('missionNote').textContent = (ar ? 'ليس بعد. إجهاد الخضوع: ' : 'Not yet. Yield stress: ') + word(dy, mission.tolerance) + (ar ? '. اللزوجة البلاستيكية: ' : '. Plastic viscosity: ') + word(dv, mission.tolerance * 0.1) + '.';
             }
         }
 
@@ -1738,12 +1753,16 @@
         }
 
         function updateQuizLanguage() {
-            if (quizData.length === 0) {
-                quizData = [...quizQuestions[currentLanguage]];
-                shuffleArray(quizData);
-                currentQuestionIndex = 0;
-                displayQuestion();
-            }
+            // Same questions, same order, new language. Answers already given are kept.
+            const other = currentLanguage === 'ar' ? 'en' : 'ar', from = quizQuestions[other];
+            quizData = quizData.map(q => { const k = from.indexOf(q); return k < 0 ? q : quizQuestions[currentLanguage][k]; });
+            if (quizData.length && document.getElementById('quizResults').classList.contains('hidden')) displayQuestion();
+        }
+
+        function showToast(text) {
+            let t = document.getElementById('toast');
+            if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); t.className = 'fixed bg-blue-900 text-white px-6 py-3 rounded-lg'; t.style.cssText = 'left:50%;bottom:32px;transform:translateX(-50%);z-index:60'; document.body.appendChild(t); }
+            t.textContent = text; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => { t.style.display = 'none'; }, 3500);
         }
 
         function shuffleArray(array) {
@@ -1815,7 +1834,7 @@
 
         function nextQuestion() {
             if (userAnswers[currentQuestionIndex] === undefined) {
-                alert(currentLanguage === 'ar' ? 'يرجى اختيار إجابة!' : 'Please select an answer!');
+                showToast(currentLanguage === 'ar' ? 'يرجى اختيار إجابة!' : 'Please select an answer!');
                 return;
             }
             
@@ -1878,6 +1897,10 @@
             }
             
             performanceText.textContent = performanceMessage;
+            // Show what was missed and why. The explanations were written but never shown.
+            let review = document.getElementById('quizReview');
+            if (!review) { review = document.createElement('div'); review.id = 'quizReview'; review.className = 'text-left mt-4 text-white'; performanceText.parentNode.appendChild(review); }
+            review.innerHTML = quizData.map((q, i) => userAnswers[i] === q.correct ? '' : `<p class="mb-3"><strong>${q.question}</strong><br>${q.options[q.correct]}. ${q.explanation}</p>`).join('');
             
             // Add to total game score
             totalGameScore += quizScore * 2;
@@ -1923,17 +1946,12 @@
             }
         }
     </script>
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"rayId":"96d879cb9cf561a7","serverTiming":{"name":{"cfExtPri":true,"cfEdge":true,"cfOrigin":true,"cfL4":true,"cfSpeedBrain":true,"cfCacheStatus":true}},"version":"2025.7.0","token":"4edd5f8ec12a48cfa682ab8261b80a79"}' crossorigin="anonymous"></script>
+
 </body>
 </html>
-    <script id="html_badge_script1">
-        window.__genspark_remove_badge_link = "https://www.genspark.ai/api/html_badge/" +
-            "remove_badge?token=To%2FBnjzloZ3UfQdcSaYfDi8OHwByknpLc%2Fg6eFzWBXzZ3olbJ0Oo8O1evuEsPAgiSg9mcvwxaxWnjFmW6JXQN%2FJ9kKxmQ8f8QPfqKCDQt4iolZlWd18rq3bYX3S1LY2Ze%2BFJnKx50gTLn4lP3tIkBeBLBxByC%2FnAbTtAnHU%2FkY3I80N9Ezs9hPHq4pRhQqLlGm3yLwlUthPXSIWJcVIeFG3zvEl9kLzhX7sQc5xfbrVj%2BNENmh6cPolQS0ktbRCsDhT57BGvhxvxycoTXIvyrFytI48wPlaUUdbIc8dT1gCz5ZfgG0%2B%2Bl2%2B68s93jrk%2B%2B4SYqUjHGY05YT4UBql6vclLO0ckMWkUY3%2BJUGgX9VteCZv%2FZIb%2BrberXL1NReO0arNbCwapARyijO4sz7gz%2FgTXfUi2eNBs9%2BWRtT1OgtDRcO%2FVsrlg431XzDNc1jr3QfsGKqgNX19P1uZxZPUp8ORAV1owUht5u6TLTA2dpyaSM3eKukrdpKjVfjH%2B7pnxcZInqomLO254fN%2FMBkduyg%3D%3D";
-        window.__genspark_locale = "en-US";
-        window.__genspark_token = "To/BnjzloZ3UfQdcSaYfDi8OHwByknpLc/g6eFzWBXzZ3olbJ0Oo8O1evuEsPAgiSg9mcvwxaxWnjFmW6JXQN/J9kKxmQ8f8QPfqKCDQt4iolZlWd18rq3bYX3S1LY2Ze+FJnKx50gTLn4lP3tIkBeBLBxByC/nAbTtAnHU/kY3I80N9Ezs9hPHq4pRhQqLlGm3yLwlUthPXSIWJcVIeFG3zvEl9kLzhX7sQc5xfbrVj+NENmh6cPolQS0ktbRCsDhT57BGvhxvxycoTXIvyrFytI48wPlaUUdbIc8dT1gCz5ZfgG0++l2+68s93jrk++4SYqUjHGY05YT4UBql6vclLO0ckMWkUY3+JUGgX9VteCZv/ZIb+rberXL1NReO0arNbCwapARyijO4sz7gz/gTXfUi2eNBs9+WRtT1OgtDRcO/Vsrlg431XzDNc1jr3QfsGKqgNX19P1uZxZPUp8ORAV1owUht5u6TLTA2dpyaSM3eKukrdpKjVfjH+7pnxcZInqomLO254fN/MBkduyg==";
-    </script>
     
-        <script id="html_badge_script2" src="https://www.genspark.ai/html_badge.js"></script>
+    
         
-    <script id="html_notice_dialog_script" src="https://www.genspark.ai/notice_dialog.js"></script>
+        
+    
     
